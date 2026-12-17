@@ -3,22 +3,36 @@ struct Record {
     value: u32,
 }
 
-fn get(log: &Vec<Record>, key: u32) -> Option<u32> {
-    for rec in log.iter().rev() {
-        if rec.key == key {
-            return Some(rec.value);
-        }
+struct KV {
+    data: Vec<Record>,
+}
+
+impl KV {
+    fn new() -> Self {
+        Self { data: Vec::new() }
     }
 
-    return None;
+    fn set(&mut self, key: u32, value: u32) {
+        self.data.push(Record { key, value })
+    }
+
+    fn get(&self, key: u32) -> Option<u32> {
+        for rec in self.data.iter().rev() {
+            if rec.key == key {
+                return Some(rec.value);
+            }
+        }
+
+        None
+    }
 }
 
 fn main() {
-    let mut log: Vec<Record> = Vec::new();
+    let mut kv = KV::new();
 
-    log.push(Record { key: 1, value: 2 });
-    log.push(Record { key: 1, value: 4 });
+    kv.set(1, 2);
+    kv.set(1, 3);
 
-    let found = get(&log, 1);
+    let found = kv.get(1);
     println!("{found:#?}")
 }
