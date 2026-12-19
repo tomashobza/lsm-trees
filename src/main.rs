@@ -1,10 +1,10 @@
-use std::collections::HashSet;
-
+#[derive(Debug)]
 struct Record {
     key: String,
     value: Option<String>,
 }
 
+#[derive(Debug)]
 struct KV {
     data: Vec<Record>,
 }
@@ -39,16 +39,14 @@ impl KV {
     }
 
     fn compact(&mut self) {
-        let mut seen: HashSet<String> = HashSet::new();
-
+        // reverse the vec in-place
         self.data.reverse();
-        self.data.retain(|v| match &v.value {
-            Some(_) => seen.insert(v.key.clone()),
-            None => {
-                seen.insert(v.key.clone());
-                false
-            }
-        });
+        // stable sort by key
+        self.data.sort_by(|a, b| a.key.cmp(&b.key));
+        // leave only first of each key (so the latest entry)
+        self.data.dedup_by(|a, b| a.key == b.key);
+        // drop all thombstones
+        self.data.retain(|v| v.value.is_some())
     }
 }
 
@@ -60,16 +58,19 @@ fn main() {
     kv.delete("hi");
 
     let found = kv.get("hi");
-    println!("{found:#?}");
+    // println!("{found:#?}");
 
-    kv.set("hi", "lol");
+    kv.set("hey", "lol");
 
-    let found2 = kv.get("hi");
-    println!("{found2:#?}");
+    let found2 = kv.get("hey");
+    // println!("{found2:#?}");
 
+    print!("{kv:#?}");
     kv.compact();
+    println!("\n=======\n");
+    print!("{kv:#?}");
 
     let found3 = kv.get("hi");
 
-    println!("{found3:#?}");
+    // println!("{found3:#?}");
 }
