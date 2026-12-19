@@ -1,6 +1,6 @@
 struct Record {
-    key: u32,
-    value: Option<u32>,
+    key: String,
+    value: Option<String>,
 }
 
 struct KV {
@@ -12,21 +12,24 @@ impl KV {
         Self { data: Vec::new() }
     }
 
-    fn set(&mut self, key: u32, value: u32) {
+    fn set(&mut self, key: &str, value: &str) {
         self.data.push(Record {
-            key,
-            value: Some(value),
+            key: String::from(key),
+            value: Some(String::from(value)),
         });
     }
 
-    fn delete(&mut self, key: u32) {
-        self.data.push(Record { key, value: None });
+    fn delete(&mut self, key: &str) {
+        self.data.push(Record {
+            key: String::from(key),
+            value: None,
+        });
     }
 
-    fn get(&self, key: u32) -> Option<u32> {
+    fn get(&self, key: &str) -> Option<String> {
         for rec in self.data.iter().rev() {
             if rec.key == key {
-                return rec.value;
+                return rec.value.clone();
             }
         }
 
@@ -37,15 +40,15 @@ impl KV {
 fn main() {
     let mut kv = KV::new();
 
-    kv.set(1, 2);
-    kv.set(1, 3);
-    kv.delete(1);
+    kv.set("hi", "bye");
+    kv.set("hi", "lmao");
+    kv.delete("hi");
 
-    let found = kv.get(1);
+    let found = kv.get("hi");
     println!("{found:#?}");
 
-    kv.set(1, 4);
+    kv.set("hi", "lol");
 
-    let found2 = kv.get(1);
+    let found2 = kv.get("hi");
     println!("{found2:#?}");
 }
