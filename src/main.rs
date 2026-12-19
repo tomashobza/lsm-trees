@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 struct Record {
     key: String,
     value: Option<String>,
@@ -35,6 +37,19 @@ impl KV {
 
         None
     }
+
+    fn compact(&mut self) {
+        let mut seen: HashSet<String> = HashSet::new();
+
+        self.data.reverse();
+        self.data.retain(|v| match &v.value {
+            Some(_) => seen.insert(v.key.clone()),
+            None => {
+                seen.insert(v.key.clone());
+                false
+            }
+        });
+    }
 }
 
 fn main() {
@@ -51,4 +66,10 @@ fn main() {
 
     let found2 = kv.get("hi");
     println!("{found2:#?}");
+
+    kv.compact();
+
+    let found3 = kv.get("hi");
+
+    println!("{found3:#?}");
 }
