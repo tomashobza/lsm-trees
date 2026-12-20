@@ -49,3 +49,67 @@ impl KV {
         self.data.retain(|v| v.value.is_some())
     }
 }
+
+// tests
+
+#[cfg(test)]
+mod tests {
+    use super::*; // pulls everything from src/kv.rs (even private fields!) into scope
+
+    #[test]
+    fn compact() {
+        let mut kv = KV::new();
+        kv.compact();
+        assert_eq!(kv.get("hi"), None);
+    }
+
+    #[test]
+    fn delete() {
+        let mut kv = KV::new();
+        kv.delete("hi");
+        assert_eq!(kv.get("hi"), None);
+    }
+
+    #[test]
+    fn set_and_get() {
+        let mut kv = KV::new();
+        kv.set("hi", "bye");
+        assert_eq!(kv.get("hi"), Some(String::from("bye")));
+    }
+
+    #[test]
+    fn doubleset_and_get() {
+        let mut kv = KV::new();
+        kv.set("hi", "smile");
+        kv.set("hi", "bye");
+        assert_eq!(kv.get("hi"), Some(String::from("bye")));
+    }
+
+    #[test]
+    fn doubleset_and_delete() {
+        let mut kv = KV::new();
+        kv.set("hi", "smile");
+        kv.set("hi", "bye");
+        kv.delete("hi");
+        assert_eq!(kv.get("hi"), None);
+    }
+
+    #[test]
+    fn doubleset_and_compact() {
+        let mut kv = KV::new();
+        kv.set("hi", "smile");
+        kv.set("hi", "bye");
+        kv.compact();
+        assert_eq!(kv.get("hi"), Some(String::from("bye")));
+    }
+
+    #[test]
+    fn delete_and_compact() {
+        let mut kv = KV::new();
+        kv.set("hi", "smile");
+        kv.set("hi", "bye");
+        kv.delete("hi");
+        kv.compact();
+        assert_eq!(kv.get("hi"), None);
+    }
+}

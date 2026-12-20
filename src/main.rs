@@ -8,12 +8,12 @@ fn main() {
     kv.set("hi", "lmao");
     kv.delete("hi");
 
-    let found = kv.get("hi");
+    // let found = kv.get("hi");
     // println!("{found:#?}");
 
     kv.set("hey", "lol");
 
-    let found2 = kv.get("hey");
+    // let found2 = kv.get("hey");
     // println!("{found2:#?}");
 
     print!("{kv:#?}");
@@ -21,7 +21,7 @@ fn main() {
     println!("\n=======\n");
     print!("{kv:#?}");
 
-    let found3 = kv.get("hi");
+    // let found3 = kv.get("hi");
 
     // println!("{found3:#?}");
 }
