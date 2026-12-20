@@ -55,6 +55,9 @@ impl KV {
 #[cfg(test)]
 mod tests {
     use super::*; // pulls everything from src/kv.rs (even private fields!) into scope
+    use rand::rngs::StdRng;
+    use rand::{RngExt, SeedableRng};
+    use std::collections::HashMap;
 
     #[test]
     fn compact() {
@@ -112,5 +115,49 @@ mod tests {
         kv.delete("hi");
         kv.compact();
         assert_eq!(kv.get("hi"), None);
+    }
+
+    #[test]
+    fn random() {
+        let mut rng = StdRng::seed_from_u64(42);
+
+        let keys = ["a", "b", "c", "d", "e"];
+
+        let mut kv = KV::new();
+        let mut hset: HashMap<&str, String> = HashMap::new();
+
+        for _ in 1..10000 {
+            let op = rng.random_range(0..4);
+            match op {
+                0 => {
+                    let key = keys[rng.random_range(0..5)];
+                    let value = rng.random_range(0..100);
+                    kv.set(key, &value.to_string());
+                    hset.insert(key, value.to_string());
+                }
+                1 => {
+                    let key = keys[rng.random_range(0..5)];
+                    let retr = match hset.get(key) {
+                        Some(v) => Some(String::from(v.clone())),
+                        None => None,
+                    };
+                    assert_eq!(kv.get(key), retr);
+                }
+                2 => {
+                    let key = keys[rng.random_range(0..5)];
+                    kv.delete(key);
+                    hset.remove(key);
+                }
+                3 => {
+                    kv.compact();
+                    assert_eq!(kv.data.len(), hset.len());
+                }
+                _ => unreachable!(),
+            }
+
+            for k in keys {
+                assert_eq!(kv.get(k), hset.get(k).cloned());
+            }
+        }
     }
 }
