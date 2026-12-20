@@ -100,6 +100,7 @@ mod tests {
         kv.set("hi", "smile");
         kv.set("hi", "bye");
         kv.compact();
+        assert_eq!(kv.data.len(), 1);
         assert_eq!(kv.get("hi"), Some(String::from("bye")));
     }
 
